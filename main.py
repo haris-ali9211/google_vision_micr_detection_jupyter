@@ -28,6 +28,18 @@ GPT_USER_PROMPT = os.getenv("GPT_USER_PROMPT")
 if not GPT_USER_PROMPT:
     raise ValueError("GPT_USER_PROMPT not found in environment variables.")
 
+GPT_MODEL = os.getenv("GPT_MODEL")
+if not GPT_MODEL:
+    raise ValueError("GPT_MODEL not found in environment variables.")
+
+GPT_TEMPERATURE = os.getenv("GPT_TEMPERATURE")
+if not GPT_TEMPERATURE:
+    raise ValueError("GPT_TEMPERATURE not found in environment variables.")
+
+IMAGE_COMPRESSION = os.getenv("IMAGE_COMPRESSION")
+if not IMAGE_COMPRESSION:
+    raise ValueError("IMAGE_COMPRESSION not found in environment variables.")
+
 client = vision.ImageAnnotatorClient()
 app = FastAPI()
 
@@ -228,18 +240,18 @@ async def process_cheque_gpt(request: ChequeRequest):
     try:
         # Prepare payload for GPT API
         payload = {
-            "model": "gpt-4o-mini",
+            "model": GPT_MODEL,
             "messages": [
                 {
                     "role": "system",
-                    "content": GPT_SYSTEM_PROMPT
+                    "content": GPT_SYSTEM_PROMPT,
                 },
                 {
                     "role": "user",
                     "content": [
                         {
                             "type": "text",
-                            "text": GPT_USER_PROMPT
+                            "text": GPT_USER_PROMPT,
                         },
                         {
                             "type": "image_url",
@@ -250,7 +262,7 @@ async def process_cheque_gpt(request: ChequeRequest):
                     ]
                 }
             ],
-            "temperature": 0
+            "temperature": int(GPT_TEMPERATURE),
         }
 
         # Make the request to the GPT API
@@ -296,6 +308,27 @@ async def process_cheque_gpt(request: ChequeRequest):
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.get("/get-env/")
+async def get_env():
+    """
+    Endpoint to retrieve all environment variables.
+    """
+    try:
+        # Define the keys you want to include
+        keys_to_include = {
+            "IMAGE_COMPRESSION"
+        }
+
+        # Filter environment variables
+        specific_env_vars = {
+            key: os.getenv(key, "") for key in keys_to_include
+        }
+
+        return JSONResponse(content={"environment_variables": specific_env_vars})
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving specific environment variables: {str(e)}")
 
 
 if __name__ == "__main__":
