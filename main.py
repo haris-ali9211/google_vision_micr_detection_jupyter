@@ -20,6 +20,14 @@ GPT_API_KEY = os.getenv("GPT_API_KEY")
 if not GPT_API_KEY:
     raise ValueError("GPT_API_KEY not found in environment variables.")
 
+GPT_SYSTEM_PROMPT = os.getenv("GPT_SYSTEM_PROMPT")
+if not GPT_SYSTEM_PROMPT:
+    raise ValueError("GPT_SYSTEM_PROMPT not found in environment variables.")
+
+GPT_USER_PROMPT = os.getenv("GPT_USER_PROMPT")
+if not GPT_USER_PROMPT:
+    raise ValueError("GPT_USER_PROMPT not found in environment variables.")
+
 client = vision.ImageAnnotatorClient()
 app = FastAPI()
 
@@ -224,14 +232,14 @@ async def process_cheque_gpt(request: ChequeRequest):
             "messages": [
                 {
                     "role": "system",
-                    "content":"You are a specialized language model designed to extract data from cheque images with absolute precision. Task: Extract Data from Cheques. The focus is on extracting the MICR Code and other details like stamps, signatures, IBAN number, date, payee name, amount, account holder name, and cheque numbers. Definition of MICR Code: The MICR (Magnetic Ink Character Recognition) code is a sequence of digits and symbols printed in magnetic ink at the bottom of cheques, essential for banking operations. It is divided into distinct segments: Cheque Number (typically the first segment), Bank Code and Branch Code (found in the middle segment), and Account Details or Transactional Codes (the final segment). The MICR sequence includes symbols like ⑈ (Transit), ⑆ (On-us), and ⑇ (Amount). Extraction Instructions: Locate the MICR code at the bottom of the cheque, capture it exactly as it appears (including ⑈, ⑆, and ⑇), and format it as a single continuous sequence. Example: ⑈00000155⑈0110001⑆0000107000222153⑈000⑇. Extract the date in the format dd-mm-yyyy (e.g., 22-12-2024). Locate the IBAN number above the account holder's name, starting with PK and ending with numbers (e.g., PK36SCBL0000001123456700). Extract the cheque number from the first segment of the MICR code. Confirm the presence of a stamp and signature on the cheque. Extract the payee name from the 'Pay to' section. Extract both the numeric and written amount. Extract the account holder’s name, typically found near the IBAN number or preprinted on the cheque. Important Notes: Flag the cheque for manual review if any required details (e.g., MICR code, date, IBAN) are missing or unclear. Focus only on the explicitly mentioned details and avoid extracting unrelated information."
+                    "content": GPT_SYSTEM_PROMPT
                 },
                 {
                     "role": "user",
                     "content": [
                         {
                             "type": "text",
-                            "text": "Here is a image url of the cheque:\n\nPlease extract the details. format response in json"
+                            "text": GPT_USER_PROMPT
                         },
                         {
                             "type": "image_url",
