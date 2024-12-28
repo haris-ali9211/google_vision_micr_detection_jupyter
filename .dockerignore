@@ -3,4 +3,4 @@ __pycache__/
 *.pyo
 .env
 .git
-data/images/
+app/data/images/
