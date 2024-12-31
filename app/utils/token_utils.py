@@ -36,4 +36,4 @@ def create_token(client_id: str, client_secret: str):
         "exp": datetime.utcnow() + timedelta(seconds=int(settings.TOKEN_EXPIRE)),  # Expiry
     }
     token = jwt.encode(payload, settings.SECRET_TOKEN, algorithm=settings.ALGORITHM)
-    return {"token": token, "token_type": "bearer", "expires_in": payload["exp"]}
+    return {"token": token, "token_type": "bearer", "expires_in": int(settings.TOKEN_EXPIRE)}
